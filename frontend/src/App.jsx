@@ -35,7 +35,7 @@ export default function App() {
     setError(null);
     try {
       const res = await generateTests(20);
-      if (res.ok && res.tests) {
+      if (res.tests && Array.isArray(res.tests)) {
         setTests(res.tests);
         setStatus(`Generated ${res.tests.length} test cases`);
       } else {

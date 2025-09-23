@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Body
 from fastapi.middleware.cors import CORSMiddleware
 from .planner_agent import generate_candidates
 from .ranker_agent import rank_candidates
@@ -27,7 +27,7 @@ def root():
 
 
 @app.post("/plan")
-def plan(game_url: str):
+def plan(game_url: str = Body(..., embed=True)):
     candidates = generate_candidates(game_url, n=20)
     # return simplified list
     return {"count": len(candidates), "candidates": [ {"id": c.id, "title": c.title, "steps_count": len(c.steps)} for c in candidates ]}
@@ -41,7 +41,21 @@ def rank(game_url: str, top_k: int = 10):
 
 
 @app.post("/execute")
-def execute(game_url: str, top_k: int = 10):
+def execute(testcases: list = Body(..., embed=True)):
+    run_id = str(uuid.uuid4())[:8]
+    # Use provided testcases directly
+    results = orchestrate(run_id, testcases, concurrency=3)
+    for r in results:
+        r["source"] = r.get("source", "AI")
+    summary = analyze_results(results)
+    report = {
+        "run_id": run_id,
+        "created_at": datetime.utcnow().isoformat(),
+        "tests": results,
+        "summary": summary,
+    }
+    save_json(run_id, "report.json", report)
+    return {"run_id": run_id, "summary": summary}
     run_id = str(uuid.uuid4())[:8]
     candidates = generate_candidates(game_url, n=30)
     top = rank_candidates(candidates, top_k=top_k)

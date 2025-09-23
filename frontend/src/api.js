@@ -7,7 +7,8 @@ const API = axios.create({
 // Generate test cases
 export const generateTests = async (count = 5) => {
   try {
-    const response = await API.post("/generate-tests", { count });
+    // Hardcoded game_url for demo; can be parameterized
+  const response = await API.post("/generate-tests", { count });
     return response.data;
   } catch (error) {
     console.error("Error generating tests:", error);
