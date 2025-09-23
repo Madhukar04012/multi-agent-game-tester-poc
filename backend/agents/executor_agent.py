@@ -45,9 +45,11 @@ class ExecutorAgent:
             "actions": [],
         }
 
+        har_path = os.path.join(self.reports_dir, f"network_{getattr(test_case, 'id', 'unknown')}_{ts}.har")
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
-            page = await browser.new_page()
+            context = await browser.new_context(record_har_path=har_path)
+            page = await context.new_page()
             result = {"success": False, "error": None}
 
             try:
@@ -91,6 +93,7 @@ class ExecutorAgent:
 
             finally:
                 try:
+                    await context.close()
                     await browser.close()
                 except Exception:
                     pass
@@ -113,7 +116,8 @@ class ExecutorAgent:
                 "artifacts": {
                     "dom": dom_path if 'dom_path' in locals() else None,
                     "report": report_path,
-                    "evidence": evidence
+                    "evidence": evidence,
+                    "network": har_path if os.path.exists(har_path) else None
                 }
             }
 import os

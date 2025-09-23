@@ -28,14 +28,14 @@ def root():
 
 @app.post("/plan")
 def plan(game_url: str):
-    candidates = generate_candidates(game_url, n=24)
+    candidates = generate_candidates(game_url, n=20)
     # return simplified list
     return {"count": len(candidates), "candidates": [ {"id": c.id, "title": c.title, "steps_count": len(c.steps)} for c in candidates ]}
 
 
 @app.post("/rank")
 def rank(game_url: str, top_k: int = 10):
-    candidates = generate_candidates(game_url, n=24)
+    candidates = generate_candidates(game_url, n=20)
     top = rank_candidates(candidates, top_k=top_k)
     return {"top_k": len(top), "tests": [ {"id": t.id, "title": t.title, "steps": len(t.steps)} for t in top]}
 
@@ -46,7 +46,10 @@ def execute(game_url: str, top_k: int = 10):
     candidates = generate_candidates(game_url, n=30)
     top = rank_candidates(candidates, top_k=top_k)
     # orchestrate and run top tests (synchronous for simplicity)
+    # Tag source for each test case (AI)
     results = orchestrate(run_id, top, concurrency=3)
+    for r in results:
+        r["source"] = "AI"
     summary = analyze_results(results)
     report = {
         "run_id": run_id,
@@ -66,4 +69,9 @@ def get_report(run_id: str):
     if not path.exists():
         return {"error": "report not found", "run_id": run_id}
     with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+        report = json.load(f)
+        # Tag manual/AI in report details if not already present
+        for t in report.get("tests", []):
+            if "source" not in t:
+                t["source"] = "AI"
+        return report

@@ -60,7 +60,7 @@ class PlannerAgent:
         output = await self.llm.apredict_messages(messages)
         return self.parser.parse(output.content)
 
-    async def generate_test_suite(self, num_cases: int = 5) -> List[GameTestCase]:
+    async def generate_test_suite(self, num_cases: int = 20) -> List[GameTestCase]:
         """Generate a suite of test cases covering different aspects of the game"""
         focus_areas = [
             "Game initialization and board setup",
@@ -74,7 +74,9 @@ class PlannerAgent:
         ]
         
         test_cases = []
-        for focus in focus_areas[:num_cases]:
+        # If num_cases > len(focus_areas), repeat focus_areas to reach num_cases
+        expanded_focus_areas = (focus_areas * ((num_cases // len(focus_areas)) + 1))[:num_cases]
+        for focus in expanded_focus_areas:
             test_case = await self.generate_test_case(focus)
             test_cases.append(test_case)
         

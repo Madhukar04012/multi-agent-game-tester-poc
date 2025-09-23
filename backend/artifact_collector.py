@@ -1,3 +1,9 @@
+def save_har(run_id: str, testcase_id: str, run_index: int, har_path: str):
+    """Save a HAR file to the artifacts directory."""
+    run_dir = create_run_directory(run_id)
+    dest = run_dir / f"{testcase_id}_run_{run_index}.har"
+    shutil.copy2(har_path, dest)
+    return dest
 """Utility functions for managing test artifacts and results."""
 import os
 import json
