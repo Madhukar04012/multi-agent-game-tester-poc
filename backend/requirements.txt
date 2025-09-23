@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+playwright
+pydantic
+httpx
+jinja2
+python-multipart
+# Optional for LLM-driven planning
+langchain
+openai

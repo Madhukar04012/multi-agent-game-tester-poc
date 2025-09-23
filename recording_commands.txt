@@ -1,0 +1,39 @@
+# Quick Commands for Demo Recording
+
+## Start Backend (Terminal 1)
+cd c:\multi-agent-game-tester-poc\backend
+.\venv\Scripts\Activate.ps1
+uvicorn main:app --reload --host 127.0.0.1 --port 8000
+
+## Start Frontend (Terminal 2)
+cd c:\multi-agent-game-tester-poc\frontend
+npm run dev
+
+## Browser URLs
+- Frontend: http://localhost:5173
+- Backend API docs: http://localhost:8000/docs
+- Health check: http://localhost:8000/
+
+## Demo Flow
+1. Generate Tests (click button)
+2. Execute Tests (click button) 
+3. Analyze Tests (click button)
+4. View Report (click button)
+
+## If Backend Fails
+# Kill stuck processes
+Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'uvicorn' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+
+# Check port
+netstat -ano | findstr :8000
+
+## Troubleshooting
+- Backend not starting: Check .env file has OPENAI_API_KEY
+- Frontend not connecting: Ensure backend is on port 8000
+- Tests failing: Normal for demo - shows error handling
+
+## File Locations for Demo
+- README.md (show in GitHub)
+- demo_script.md (this file)
+- frontend/src/App.jsx (main UI)
+- backend/main.py (main API)
